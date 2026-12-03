@@ -1,9 +1,0 @@
-CREATE DATABASE IF NOT EXISTS hmas; USE hmas;
-CREATE TABLE students(id VARCHAR(10) PRIMARY KEY,name VARCHAR(50),year INT,hostel VARCHAR(10),active BOOLEAN DEFAULT TRUE);
-CREATE TABLE rooms(id VARCHAR(10) PRIMARY KEY,hostel VARCHAR(10),type VARCHAR(10),capacity INT,occupied INT DEFAULT 0,rent INT);
-CREATE TABLE wardens(id VARCHAR(10) PRIMARY KEY,hostel VARCHAR(10));
-CREATE TABLE requests(id INT AUTO_INCREMENT PRIMARY KEY,student_id VARCHAR(10),type VARCHAR(10),check_in DATE,check_out DATE,remark VARCHAR(100),status VARCHAR(10) DEFAULT 'Pending',room_id VARCHAR(10),warden_id VARCHAR(10));
-CREATE TABLE fees(receipt INT AUTO_INCREMENT PRIMARY KEY,student_id VARCHAR(10),amount INT,pay_date DATE,mode VARCHAR(10));
-INSERT INTO students VALUES('S101','Asha Roy',2,'H1',TRUE),('S102','Ravi Das',3,'H1',TRUE);
-INSERT INTO rooms VALUES('H1-101','H1','Double',2,0,30000),('H1-102','H1','Single',1,0,40000);
-INSERT INTO wardens VALUES('W1','H1');
