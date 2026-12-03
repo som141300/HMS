@@ -1,0 +1,104 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>HMS Dashboard</title>
+<style>body{font-family:Arial;margin:0;background:#f3f5f9}header{background:#1f3a68;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center}
+nav{background:#fff;padding:8px 14px;border-bottom:1px solid #ccd}nav button{margin:3px;padding:7px 11px;border:1px solid #1f3a68;background:#fff;color:#1f3a68;border-radius:4px;cursor:pointer}
+nav button.on{background:#1f3a68;color:#fff}section{display:none;background:#fff;margin:14px;padding:14px;border-radius:6px}section.on{display:block}
+input,select,textarea{margin:3px;padding:6px}h3{margin:4px 0 8px}#out{margin:14px}.ok{background:#e3f6e8;color:#1e7b34;padding:10px;border-radius:5px}
+.err{background:#fde6e6;color:#a32020;padding:10px;border-radius:5px}table{border-collapse:collapse;background:#fff;width:100%}th,td{border:1px solid #ccd;padding:6px;text-align:left;font-size:14px}th{background:#dbe4f3}
+#logout{background:#fff;color:#1f3a68;border:0;padding:6px 12px;border-radius:4px;cursor:pointer}</style></head><body>
+<header><b>Hostel Management System</b><span><span id="who"></span> <button id="logout" onclick="logout()">Logout</button></span></header>
+<nav id="menu"></nav>
+
+<section id="register"><h3>Student Registration</h3>
+<input id="rId" placeholder="Roll / Reg. No"><input id="rName" placeholder="Name"><input id="rDept" placeholder="Department">
+<input id="rContact" placeholder="Contact (10 digits)"><input id="rGuardian" placeholder="Guardian"><input id="rAdm" type="date" title="Admission date">
+<button onclick="call('/api/register',{id:v('rId'),name:v('rName'),department:v('rDept'),contact:v('rContact'),guardian:v('rGuardian'),admission:v('rAdm')})">Save</button>
+<button onclick="call('/api/students')">Student List</button></section>
+
+<section id="allocate"><h3>Room Allocation</h3>
+<input id="aStu" placeholder="Student ID"><input id="aRoom" placeholder="Room No (e.g. A-101)"><input id="aBed" placeholder="Bed preference (optional)">
+<button onclick="call('/api/allocate',{studentId:v('aStu'),roomNo:v('aRoom'),bed:v('aBed')})">Allocate</button>
+<button onclick="call('/api/allocations')">Current Allocations</button></section>
+
+<section id="availability"><h3>Room and Bed Availability</h3>
+<select id="avBlock"><option value="">All blocks</option><option>A</option><option>B</option></select>
+<select id="avType"><option value="">All types</option><option>Single</option><option>Double</option><option>Triple</option></select>
+<button onclick="call('/api/availability',{block:v('avBlock'),type:v('avType')})">Search</button></section>
+
+<section id="fees"><h3>Fee and Payment</h3>
+<div class="staffOnly"><input id="fStu" placeholder="Student ID"><select id="fType"><option>Hostel Rent</option><option>Mess Fee</option><option>Security Deposit</option></select>
+<input id="fAmt" placeholder="Amount"><input id="fDate" type="date"><input id="fTxn" placeholder="Transaction reference">
+<label><input type="checkbox" id="fFail"> Simulate failed transaction</label>
+<button onclick="call('/api/pay',{studentId:v('fStu'),feeType:v('fType'),amount:v('fAmt'),date:v('fDate'),txnRef:v('fTxn'),simulateFailure:document.getElementById('fFail').checked?'yes':''})">Save Payment</button><br></div>
+<button onclick="call('/api/fees',{studentId:v('fStu')})">View Fee Status</button></section>
+
+<section id="attendance"><h3>Attendance</h3>
+<input id="atStu" placeholder="Student ID"><input id="atDate" type="date"><select id="atStatus"><option>Present</option><option>Absent</option></select>
+<button onclick="call('/api/attendance',{studentId:v('atStu'),date:v('atDate'),status:v('atStatus')})">Save</button>
+<button onclick="call('/api/attendanceReport')">Attendance Report</button>
+<h3>Visitor Management</h3>
+<input id="viName" placeholder="Visitor name"><input id="viContact" placeholder="Contact"><input id="viPurpose" placeholder="Purpose">
+<input id="viStu" placeholder="Student visited"><input id="viTime" type="datetime-local">
+<button onclick="call('/api/visitor',{name:v('viName'),contact:v('viContact'),purpose:v('viPurpose'),studentId:v('viStu'),time:v('viTime')})">Save</button>
+<button onclick="call('/api/visitors')">Visitor Log</button></section>
+
+<section id="complaints"><h3>Complaints</h3>
+<div class="studentOnly"><select id="cCat"><option>Maintenance</option><option>Cleanliness</option><option>Food</option><option>Electricity</option><option>Water</option><option>Other</option></select>
+<input id="cDesc" placeholder="Describe the problem" size="40"><button onclick="call('/api/complaint',{category:v('cCat'),description:v('cDesc')})">Submit</button><br></div>
+<div class="staffOnly"><input id="csId" placeholder="Complaint ID"><select id="csStatus"><option>In Progress</option><option>Resolved</option></select>
+<button onclick="call('/api/complaintStatus',{id:v('csId'),status:v('csStatus')})">Update Status</button><br></div>
+<button onclick="call('/api/complaints')">View Complaints</button></section>
+
+<section id="leave"><h3>Leave</h3>
+<div class="studentOnly">From <input id="lFrom" type="date"> To <input id="lTo" type="date"><input id="lDest" placeholder="Destination">
+<input id="lReason" placeholder="Reason"><input id="lGuard" placeholder="Guardian contact">
+<button onclick="call('/api/leave',{from:v('lFrom'),to:v('lTo'),destination:v('lDest'),reason:v('lReason'),guardian:v('lGuard')})">Submit</button><br></div>
+<div class="staffOnly"><input id="ldId" placeholder="Leave request ID"><input id="ldRemark" placeholder="Remark / reason">
+<button onclick="call('/api/leaveDecision',{id:v('ldId'),decision:'Approved',remark:v('ldRemark')})">Approve</button>
+<button onclick="call('/api/leaveDecision',{id:v('ldId'),decision:'Rejected',remark:v('ldRemark')})">Reject</button><br></div>
+<button onclick="call('/api/leaves')">View Leave Requests</button></section>
+
+<section id="notices"><h3>Notices</h3>
+<div class="staffOnly"><input id="nTitle" placeholder="Title"><input id="nDesc" placeholder="Description" size="40"><input id="nDate" type="date">
+<select id="nAud"><option>All</option><option>Students</option><option>Staff</option></select>
+<button onclick="call('/api/notice',{title:v('nTitle'),description:v('nDesc'),date:v('nDate'),audience:v('nAud')})">Publish</button><br></div>
+<button onclick="call('/api/notices')">View Notices</button></section>
+
+<section id="records"><h3>Student Records</h3>
+<input id="sId" placeholder="Student ID"><button onclick="call('/api/record',{studentId:v('sId')})">Search</button>
+<div class="staffOnly"><input id="sContact" placeholder="New contact"><input id="sDept" placeholder="Department"><input id="sGuard" placeholder="Guardian">
+<button onclick="call('/api/updateRecord',{studentId:v('sId'),contact:v('sContact'),department:v('sDept'),guardian:v('sGuard')})">Save Changes</button></div></section>
+
+<div id="out"></div>
+<script>
+// which tabs each role can see (role-based access)
+const MENU={student:[['records','My Profile'],['availability','Room Availability'],['fees','My Fees'],['complaints','Complaints'],['leave','Leave'],['notices','Notices']],
+ warden:[['allocate','Room Allocation'],['availability','Room Availability'],['attendance','Attendance & Visitors'],['complaints','Complaints'],['leave','Leave Approval'],['notices','Notices'],['records','Student Records']],
+ admin:[['register','Student Registration'],['allocate','Room Allocation'],['availability','Room Availability'],['fees','Fee & Payment'],['attendance','Attendance & Visitors'],['complaints','Complaints'],['leave','Leave Approval'],['notices','Notices'],['records','Student Records']]};
+const v=id=>document.getElementById(id).value;
+let ME;
+async function call(url,data){
+  const r=await fetch(url,{method:'POST',body:new URLSearchParams(data||{})});
+  if(r.redirected){location.href='/login.html';return}
+  show(await r.json());
+}
+function show(d){ // message -> green/red box, list -> table
+  const o=document.getElementById('out');
+  if(!Array.isArray(d)){o.innerHTML='<div class="'+(d.ok?'ok':'err')+'">'+d.message+'</div>';return}
+  if(!d.length){o.innerHTML='<div class="ok">No records found</div>';return}
+  const k=[...new Set(d.flatMap(r=>Object.keys(r)))]; // all column names
+  o.innerHTML='<table><tr>'+k.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+d.map(r=>'<tr>'+k.map(x=>'<td>'+(r[x]??'')+'</td>').join('')+'</tr>').join('')+'</table>';
+}
+function tab(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==id));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==id));document.getElementById('out').innerHTML=''}
+async function logout(){await fetch('/api/logout',{method:'POST'});location.replace('/login.html')}
+(async()=>{
+  ME=await (await fetch('/api/me',{method:'POST'})).json();
+  if(!ME.ok){location.replace('/login.html');return}
+  document.getElementById('who').textContent=ME.username+' ('+ME.role+')';
+  document.getElementById('menu').innerHTML=MENU[ME.role].map(([t,n])=>'<button data-t="'+t+'" onclick="tab(\''+t+'\')">'+n+'</button>').join('');
+  document.querySelectorAll(ME.role=='student'?'.staffOnly':'.studentOnly').forEach(e=>e.style.display='none');
+  if(ME.role=='student'){document.getElementById('sId').value=ME.studentId}
+  tab(MENU[ME.role][0][0]);
+  call('/api/notices');
+})();
+</script></body></html>

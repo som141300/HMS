@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>HMS Login</title>
+<style>body{font-family:Arial;background:#eef2f8;display:flex;justify-content:center;align-items:center;height:100vh;margin:0}
+.box{background:#fff;padding:30px;border-radius:8px;width:300px;box-shadow:0 2px 10px #0002}h2{margin-top:0;color:#1f3a68}
+input,button{width:100%;padding:9px;margin:6px 0;box-sizing:border-box}button{background:#1f3a68;color:#fff;border:0;cursor:pointer}
+#msg{color:#c0392b;min-height:20px}</style></head><body>
+<div class="box"><h2>Hostel Management System</h2>
+<input id="u" placeholder="Username / ID"><input id="p" type="password" placeholder="Password">
+<button id="loginBtn" onclick="login()">Login</button><div id="msg"></div>
+<small>Sample: STU2026001 / Stu@1234, warden01 / War@1234, admin / Adm@1234</small></div>
+<script>
+async function login(){
+  const u=document.getElementById('u').value.trim(), p=document.getElementById('p').value;
+  if(!u||!p){document.getElementById('msg').textContent='Please enter ID and password';return}
+  const r=await (await fetch('/api/login',{method:'POST',body:new URLSearchParams({username:u,password:p})})).json();
+  if(r.ok) location.href='/index.html'; else document.getElementById('msg').textContent=r.message;
+}
+document.getElementById('p').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+</script></body></html>
