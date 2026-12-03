@@ -19,10 +19,14 @@ Java + MySQL web app. Students apply for rooms, wardens allocate them, admin rec
    ```
 
 ## Run
-- **Windows:** double-click `run.bat`
-- **Mac/Linux:** run `sh run.sh` in a terminal
+Open a terminal in the HMS folder and type:
+```
+javac -cp "*" Main.java
+java -cp ".;*" Main
+```
+(Mac/Linux: use `java -cp ".:*" Main`)
 
-Then open **http://localhost:8080** in your browser.
+Then open http://localhost:8080 in your browser.
 
 ## Sample data
 | Type | IDs |
@@ -46,7 +50,6 @@ Then open **http://localhost:8080** in your browser.
 | `Main.java` | Back-end Java server (port 8080) |
 | `schema.sql` | Creates the MySQL database and tables |
 | `mariadb-java-client-2.7.6.jar` | JDBC driver to connect Java with MySQL |
-| `run.bat` / `run.sh` | Compile and start the app |
 
 ## Reset data
 Run in MySQL: `DROP DATABASE hmas;` then run `schema.sql` again.
